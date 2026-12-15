@@ -29,13 +29,13 @@ export function text(ctx, value, x, y, size, colour, align = 'left', weight = 'b
 export function drawChartPaper(ctx) {
   ctx.fillStyle = CREAM;
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-  // Latitude / longitude grid, faint enough to stay bright and clean.
-  ctx.strokeStyle = 'rgba(18,128,145,0.06)';
-  ctx.lineWidth = 1.5;
-  for (let x = 64; x < VIEW_W; x += 64) {
+  // Latitude / longitude grid, barely-there so the plates dominate.
+  ctx.strokeStyle = 'rgba(18,128,145,0.035)';
+  ctx.lineWidth = 1;
+  for (let x = 80; x < VIEW_W; x += 80) {
     ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, VIEW_H); ctx.stroke();
   }
-  for (let y = 64; y < VIEW_H; y += 64) {
+  for (let y = 80; y < VIEW_H; y += 80) {
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(VIEW_W, y); ctx.stroke();
   }
   // No route line across the footer: the chart grid alone carries the
@@ -252,27 +252,27 @@ function drawPanel(ctx, game, panelIndex, now, shakeX) {
   const x = PANEL_X[panelIndex] + shakeX;
   const y = PANEL_Y;
   ctx.save();
-  ctx.shadowColor = 'rgba(23,50,79,0.35)';
-  ctx.shadowBlur = 16;
-  ctx.shadowOffsetY = 6;
+  ctx.shadowColor = 'rgba(23,50,79,0.28)';
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetY = 4;
   fillRounded(ctx, x - 7, y - 7, SCENE_W + 14, SCENE_H + 14, 18, '#ffffff');
   ctx.restore();
-  ctx.strokeStyle = 'rgba(23,50,79,0.45)';
-  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = 'rgba(23,50,79,0.32)';
+  ctx.lineWidth = 2;
   roundedRect(ctx, x - 7, y - 7, SCENE_W + 14, SCENE_H + 14, 18);
   ctx.stroke();
-  // Chart-plate corner ticks in gold.
-  ctx.strokeStyle = GOLD;
-  ctx.lineWidth = 4;
+  // Chart-plate corner ticks in gold, kept short and light.
+  ctx.strokeStyle = 'rgba(232,163,23,0.8)';
+  ctx.lineWidth = 2.5;
   ctx.lineCap = 'round';
   for (const [cx, cy, dx, dy] of [
     [x - 7, y - 7, 1, 1], [x + SCENE_W + 7, y - 7, -1, 1],
     [x - 7, y + SCENE_H + 7, 1, -1], [x + SCENE_W + 7, y + SCENE_H + 7, -1, -1],
   ]) {
     ctx.beginPath();
-    ctx.moveTo(cx + dx * 16, cy);
+    ctx.moveTo(cx + dx * 10, cy);
     ctx.lineTo(cx, cy);
-    ctx.lineTo(cx, cy + dy * 16);
+    ctx.lineTo(cx, cy + dy * 10);
     ctx.stroke();
   }
   ctx.save();
@@ -311,26 +311,27 @@ function drawPanel(ctx, game, panelIndex, now, shakeX) {
     ctx.stroke();
   }
   ctx.restore();
-  fillRounded(ctx, x + 12, y + 10, 96, 24, 12, 'rgba(23,50,79,0.85)');
-  text(ctx, panelIndex === 0 ? 'PICTURE A' : 'PICTURE B', x + 60, y + 23, 13, '#ffffff', 'center');
+  fillRounded(ctx, x + 12, y + 10, 88, 22, 11, 'rgba(23,50,79,0.82)');
+  text(ctx, panelIndex === 0 ? 'PICTURE A' : 'PICTURE B', x + 56, y + 22, 13, '#ffffff', 'center');
 }
 
 function drawComboMeter(ctx, game, now) {
   const run = game.run;
   const active = run.combo >= 2;
-  fillRounded(ctx, 480, 14, 232, 60, 30, active ? GOLD : 'rgba(23,50,79,0.14)');
+  // Slim pill: the counter and title outrank the combo in the header.
+  fillRounded(ctx, 494, 16, 204, 52, 26, active ? GOLD : 'rgba(23,50,79,0.14)');
   ctx.strokeStyle = active ? '#b97e0a' : 'rgba(23,50,79,0.3)';
-  ctx.lineWidth = 2.5;
-  roundedRect(ctx, 480, 14, 232, 60, 30);
+  ctx.lineWidth = 2;
+  roundedRect(ctx, 494, 16, 204, 52, 26);
   ctx.stroke();
-  text(ctx, `COMBO ×${run.combo}`, 596, 38, 30, active ? INK : '#5a6f84', 'center');
+  text(ctx, `COMBO ×${run.combo}`, 596, 36, 27, active ? INK : '#5a6f84', 'center');
   // Streak decay bar: find the next difference before it empties.
-  fillRounded(ctx, 514, 58, 164, 9, 4.5, active ? 'rgba(23,50,79,0.25)' : 'rgba(23,50,79,0.12)');
+  fillRounded(ctx, 526, 53, 140, 7, 3.5, active ? 'rgba(23,50,79,0.25)' : 'rgba(23,50,79,0.12)');
   if (run.combo > 0) {
     const share = game.paused
       ? (run.comboShare ?? 0.72)
       : Math.max(0, Math.min(1, (run.comboExpiresAt - now) / 8000));
-    if (share > 0) fillRounded(ctx, 514, 58, Math.max(9, 164 * share), 9, 4.5, CORAL);
+    if (share > 0) fillRounded(ctx, 526, 53, Math.max(7, 140 * share), 7, 3.5, CORAL);
   }
 }
 
@@ -362,14 +363,14 @@ function drawTimer(ctx, game) {
 export function drawPlayScreen(ctx, game, now) {
   const run = game.run;
   drawChartPaper(ctx);
-  // Header: compass emblem + title left, combo centre, counter right.
-  drawCompassRose(ctx, 54, 50, 38);
-  text(ctx, 'LANTERN ATLAS', 104, 40, 40, INK);
+  // Header: small compass emblem + title left, combo centre, counter right.
+  drawCompassRose(ctx, 48, 48, 30);
+  text(ctx, 'LANTERN ATLAS', 94, 40, 40, INK);
   text(ctx, `Spot the Difference · Level ${run.levelIndex + 1} — ${run.level.name}`,
-    106, 83, 19, TEAL, 'left', 'normal');
+    96, 83, 19, TEAL, 'left', 'normal');
   // Progress pips: one per difference, ticked as they are found.
   run.diffs.forEach((diff, i) => {
-    const px = 116 + i * 30;
+    const px = 106 + i * 30;
     circle(ctx, px, 105, 10, diff.found ? CORAL : '#ffffff');
     ctx.strokeStyle = diff.found ? '#b93724' : 'rgba(23,50,79,0.4)';
     ctx.lineWidth = 2.4;
@@ -387,26 +388,27 @@ export function drawPlayScreen(ctx, game, now) {
   });
   drawComboMeter(ctx, game, now);
   const remaining = run.diffs.length - run.foundCount;
-  fillRounded(ctx, 730, 14, 526, 60, 30, CORAL);
+  // Slimmer pill, same 34px type — the counter stays the loudest readout.
+  fillRounded(ctx, 738, 16, 518, 52, 26, CORAL);
   text(ctx, `FOUND ${run.foundCount} / ${run.diffs.length} · ${remaining} TO GO`,
-    993, 45, 34, '#ffffff', 'center');
+    997, 43, 34, '#ffffff', 'center');
   drawTimer(ctx, game);
   const shakeX = game.shakeUntil > now ? Math.sin(now / 28) * 5 : 0;
   drawPanel(ctx, game, 0, now, shakeX);
   drawPanel(ctx, game, 1, now, shakeX);
-  // Dotted voyage line down the gutter, compass rose at its heart.
-  ctx.strokeStyle = 'rgba(23,50,79,0.45)';
-  ctx.lineWidth = 4;
+  // Dotted voyage line down the gutter, small compass rose at its heart.
+  ctx.strokeStyle = 'rgba(23,50,79,0.3)';
+  ctx.lineWidth = 3;
   ctx.lineCap = 'round';
-  ctx.setLineDash([1, 12]);
+  ctx.setLineDash([1, 14]);
   ctx.beginPath();
   ctx.moveTo(640, 150);
-  ctx.lineTo(640, 362);
-  ctx.moveTo(640, 438);
+  ctx.lineTo(640, 368);
+  ctx.moveTo(640, 432);
   ctx.lineTo(640, 650);
   ctx.stroke();
   ctx.setLineDash([]);
-  drawCompassRose(ctx, 640, 400, 30);
+  drawCompassRose(ctx, 640, 400, 22);
   // Popups and the HINT tag ride the gutter, never the pictures.
   drawGutterItems(ctx, game, now);
   // Footer: message, controls, score.

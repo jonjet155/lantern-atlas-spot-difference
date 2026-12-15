@@ -411,9 +411,10 @@ export function drawScene(ctx, level, scene, state, timeMs) {
     const bird = scene.birds[i];
     if (bird) drawBird(ctx, bird.x, bird.y + Math.sin(timeMs / 600 + i) * 2, 1, '#17324f');
   }
-  // The atlas-globe balloon, identical in both pictures, drifts centre-sky
-  // with a slow bob. It is the scene's hero silhouette in every level.
-  drawGlobeBalloon(ctx, 272, 66 + Math.sin(timeMs / 1400) * 4, 46, p.night);
+  // The atlas-globe balloon, identical in both pictures, drifts high in
+  // the centre sky with a slow bob — present in every level, but sized
+  // to leave the rooftops and the hunt itself the room.
+  drawGlobeBalloon(ctx, 272, 56 + Math.sin(timeMs / 1400) * 4, 39, p.night);
   // Distant green hills behind the rooftops.
   ctx.fillStyle = p.hill;
   ctx.beginPath();

@@ -340,19 +340,19 @@ export function drawGlobeBalloon(ctx, x, y, r, night) {
   ellipse(ctx, x + r * 0.34, y + r * 0.28, r * 0.34, r * 0.22, '#7fb069');
   ellipse(ctx, x + r * 0.42, y - r * 0.42, r * 0.2, r * 0.14, '#94c47d');
   // Meridians and parallels.
-  ctx.strokeStyle = 'rgba(23,50,79,0.55)';
-  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = 'rgba(23,50,79,0.45)';
+  ctx.lineWidth = 1.8;
   for (const k of [0.32, 0.66, 1]) {
     ctx.beginPath(); ctx.ellipse(x, y, r * k, r, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(x, y, r, r * k, 0, 0, Math.PI * 2); ctx.stroke();
   }
   ctx.restore();
   ctx.strokeStyle = '#17324f';
-  ctx.lineWidth = 3.4;
+  ctx.lineWidth = 3;
   ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
   // Gold orbit ring, tilted like the finale atlas globe.
   ctx.strokeStyle = '#e8a317';
-  ctx.lineWidth = 4.5;
+  ctx.lineWidth = 3.6;
   ctx.beginPath();
   ctx.ellipse(x, y, r * 1.28, r * 0.4, -0.32, Math.PI * 0.08, Math.PI * 0.92);
   ctx.stroke();
