@@ -8,8 +8,9 @@ A spot-the-difference campaign around a bright harbour town, built for the
 [make.fun Spot-the-Difference competition](https://make.fun/c/best-spot-the-difference-game-20261215-0400).
 
 Two near-identical harbour pictures sit side by side. Click a difference in
-either picture and it is circled in both, with a pop, a burst of lantern
-sparks and points on the counter. Wrong clicks cost points and seconds.
+either picture and it is circled in both — the ring is sized to the
+difference, wide enough that a changed shop sign stays readable inside it —
+with a pop, a burst of lantern sparks and points on the counter. Wrong clicks cost points and seconds.
 Three hints per level pulse a ring around something still hiding, and the
 timer bar turns red inside the last thirty seconds.
 

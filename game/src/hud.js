@@ -51,12 +51,20 @@ export function playButtons(run) {
   ];
 }
 
-function drawFoundMarker(ctx, x, y, now, foundAt) {
-  // A snug 23px ring: big enough to celebrate the find, small enough that
-  // it never covers a neighbouring difference still waiting to be spotted.
-  const age = Math.min(1, (now - foundAt) / 320);
+function markerRadius(diff) {
+  // The ring is sized to the difference it celebrates: a shop-sign word
+  // (about 55px wide) gets a 34px ring so every letter stays readable
+  // inside it, large objects scale with their click anchor, and small
+  // objects keep a tighter ring that cannot cover a neighbour.
+  if (diff.feature.startsWith('sign')) return 34;
+  return Math.max(26, Math.min(34, diff.r - 8));
+}
+
+function drawFoundMarker(ctx, diff, now) {
+  const { x, y } = diff;
+  const age = Math.min(1, (now - (diff.foundAt || 0)) / 320);
   const scale = 1 + (1 - age) * 0.55;
-  const r = 23 * scale;
+  const r = markerRadius(diff) * scale;
   ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = 9;
   ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
@@ -105,7 +113,7 @@ function drawPanel(ctx, game, panelIndex, now, shakeX) {
   const state = panelIndex === 0 ? run.leftState : run.rightState;
   drawScene(ctx, run.level, run.scene, state, game.frozenTime ?? now);
   for (const diff of run.diffs) {
-    if (diff.found) drawFoundMarker(ctx, diff.x, diff.y, now, diff.foundAt || 0);
+    if (diff.found) drawFoundMarker(ctx, diff, now);
   }
   if (run.hintDiffId && now < run.hintUntil) {
     const hinted = run.diffs.find((diff) => diff.id === run.hintDiffId);
