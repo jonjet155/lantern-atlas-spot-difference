@@ -49,11 +49,16 @@ export function buildScene(level) {
     const py = (1 - t) * (1 - t) * 206 + 2 * (1 - t) * t * 252 + t * t * 192;
     flags.push({ x: px, y: py + 9 });
   }
+  const finale = level.dressing === 'finale';
   const scene = {
     buildings, windows, litPattern, lanterns, flags,
-    clouds: [{ x: 52, y: 56, s: 0.9 }, { x: 232, y: 40, s: 1.1 }, { x: 372, y: 72, s: 0.78 }],
+    // After dark the moon hangs top-left, opposite the daytime sun, and the
+    // clouds drift right — the finale silhouette is its own, not a recolour.
+    clouds: finale
+      ? [{ x: 168, y: 46, s: 0.9 }, { x: 318, y: 34, s: 1.05 }, { x: 436, y: 62, s: 0.74 }]
+      : [{ x: 52, y: 56, s: 0.9 }, { x: 232, y: 40, s: 1.1 }, { x: 372, y: 72, s: 0.78 }],
     birds: [{ x: 148, y: 104 }, { x: 204, y: 84 }, { x: 302, y: 112 }, { x: 356, y: 88 }],
-    sun: { x: 498, y: 62 },
+    sun: finale ? { x: 78, y: 76 } : { x: 498, y: 62 },
     boat: { x: 344, y: 502 },
     stall: { x: 24, y: 402 },
     cat: { x: 292, y: 452 },
@@ -184,6 +189,9 @@ function drawLandmark(ctx, level, scene, state) {
       line(ctx, x + 48, 138, x + 66, 118, '#ffd968', 9);
     }
     if (kind === 'atlas') {
+      // The atlas globe glows against the dusk — the campaign's last light.
+      circle(ctx, x, 150, 58, 'rgba(255,205,90,0.20)');
+      circle(ctx, x, 150, 46, 'rgba(255,205,90,0.16)');
       circle(ctx, x, 150, 34, '#7ec8e3');
       ellipse(ctx, x - 12, 140, 15, 10, '#7fb069');
       ellipse(ctx, x + 14, 162, 13, 9, '#7fb069');
@@ -257,6 +265,124 @@ function drawBuilding(ctx, level, scene, state, index) {
     index % 2 ? '#f2f0e6' : p.roofs[index], index % 2 ? p.roofs[index] : '#f2f0e6');
 }
 
+// --- Level dressing: the campaign travels, it does not just recolour. ---
+// Every dressing is painted identically into both panels (seeded, no clock),
+// so it can never create or hide a difference.
+
+function drawFinaleSky(ctx, level) {
+  const rand = seededRandom(level.seed + 77);
+  for (let i = 0; i < 80; i++) {
+    const x = rand() * SCENE_W;
+    const y = rand() * 235;
+    const r = 0.9 + rand() * 1.7;
+    circle(ctx, x, y, r, `rgba(255,248,220,${0.35 + rand() * 0.6})`);
+  }
+  // Two firework bursts over the rooftops.
+  for (const [cx, cy, radius, colour] of [[206, 82, 46, '#ffd23f'], [338, 56, 36, '#ef476f']]) {
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      const inner = radius * 0.42;
+      line(ctx, cx + Math.cos(a) * inner, cy + Math.sin(a) * inner,
+        cx + Math.cos(a) * radius, cy + Math.sin(a) * radius, colour, 3.4);
+      circle(ctx, cx + Math.cos(a) * (radius + 5), cy + Math.sin(a) * (radius + 5), 2.6, colour);
+    }
+    circle(ctx, cx, cy, 4.5, '#fff8ea');
+  }
+}
+
+function drawMoon(ctx, x, y, withHalo, colour) {
+  if (withHalo) {
+    circle(ctx, x, y, 46, 'rgba(247,234,209,0.20)');
+    ctx.strokeStyle = 'rgba(255,217,104,0.9)';
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + 0.4;
+      ctx.beginPath();
+      ctx.moveTo(x + Math.cos(a) * 36, y + Math.sin(a) * 36);
+      ctx.lineTo(x + Math.cos(a) * 48, y + Math.sin(a) * 48);
+      ctx.stroke();
+    }
+  }
+  circle(ctx, x, y, 28, colour);
+  circle(ctx, x - 9, y - 6, 6, 'rgba(190,175,140,0.55)');
+  circle(ctx, x + 8, y + 10, 4.6, 'rgba(190,175,140,0.5)');
+  circle(ctx, x + 13, y - 13, 3.6, 'rgba(190,175,140,0.45)');
+}
+
+function drawParasol(ctx, x, y, r, colourA, colourB) {
+  line(ctx, x, y, x, QUAY_Y + 4, '#7a4a2b', 5);
+  for (let i = 0; i < 6; i++) {
+    const a0 = Math.PI + (i / 6) * Math.PI;
+    const a1 = Math.PI + ((i + 1) / 6) * Math.PI;
+    ctx.fillStyle = i % 2 ? colourB : colourA;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.arc(x, y, r, a0, a1);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.strokeStyle = 'rgba(23,50,79,0.35)';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(x, y, r, Math.PI, 0);
+  ctx.stroke();
+  circle(ctx, x, y - r - 3, 4, colourA);
+}
+
+function drawMarketDressing(ctx) {
+  // Striped market parasols over the quay — morning market, not bakery lane.
+  drawParasol(ctx, 164, 374, 48, '#e94f37', '#fff6e5');
+  drawParasol(ctx, 268, 380, 42, '#2a9d8f', '#fff6e5');
+}
+
+function drawFlagsDressing(ctx, level, scene) {
+  const rand = seededRandom(level.seed + 31);
+  const colours = ['#e94f37', '#ffd23f', '#2a9d8f', '#457b9d', '#ef476f'];
+  for (let i = 0; i < 64; i++) {
+    const x = 16 + rand() * (SCENE_W - 32);
+    const y = 18 + rand() * 178;
+    circle(ctx, x, y, 2.6 + rand() * 1.6, colours[i % colours.length]);
+  }
+  // Tall festival banners down two building fronts.
+  for (const [index, colour] of [[0, '#e94f37'], [2, '#2a9d8f']]) {
+    const b = scene.buildings[index];
+    const x = b.x + b.w - 24;
+    const top = b.top + 46;
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.moveTo(x, top);
+    ctx.lineTo(x + 19, top);
+    ctx.lineTo(x + 19, top + 104);
+    ctx.lineTo(x + 9.5, top + 88);
+    ctx.lineTo(x, top + 104);
+    ctx.closePath();
+    ctx.fill();
+    circle(ctx, x + 9.5, top + 34, 7, '#fff6e5');
+    circle(ctx, x + 9.5, top + 62, 4.4, '#ffd23f');
+  }
+}
+
+function drawRainDressing(ctx, level) {
+  // Puddles on the quay stones, then a fine seeded rain over everything.
+  for (const [x, rx] of [[96, 44], [238, 56], [392, 48], [506, 38]]) {
+    ellipse(ctx, x, QUAY_Y + 34, rx, 8, 'rgba(190,218,240,0.55)');
+    ellipse(ctx, x - 12, QUAY_Y + 32, rx * 0.45, 3.4, 'rgba(255,255,255,0.5)');
+  }
+  const rand = seededRandom(level.seed + 53);
+  ctx.strokeStyle = 'rgba(222,238,252,0.38)';
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 110; i++) {
+    const x = rand() * (SCENE_W + 40) - 20;
+    const y = rand() * SCENE_H;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - 5, y + 15);
+    ctx.stroke();
+  }
+}
+
 export function drawScene(ctx, level, scene, state, timeMs) {
   const p = level.palette;
   const sky = ctx.createLinearGradient(0, 0, 0, 330);
@@ -264,7 +390,12 @@ export function drawScene(ctx, level, scene, state, timeMs) {
   sky.addColorStop(1, p.skyBottom);
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, SCENE_W, SCENE_H);
-  drawSun(ctx, scene.sun.x, scene.sun.y, state.rays, p.sun);
+  if (level.dressing === 'finale') {
+    drawFinaleSky(ctx, level);
+    drawMoon(ctx, scene.sun.x, scene.sun.y, state.rays, p.sun);
+  } else {
+    drawSun(ctx, scene.sun.x, scene.sun.y, state.rays, p.sun);
+  }
   scene.clouds.forEach((cloud, i) => {
     if (state.cloudOff === i) return;
     const shift = state.cloudShift && i === 1 ? 58 : 0;
@@ -286,6 +417,7 @@ export function drawScene(ctx, level, scene, state, timeMs) {
   ctx.fill();
   drawLandmark(ctx, level, scene, state);
   for (let i = 0; i < 4; i++) drawBuilding(ctx, level, scene, state, i);
+  if (level.dressing === 'flags') drawFlagsDressing(ctx, level, scene);
   // Quay stones.
   ctx.fillStyle = p.quay;
   ctx.fillRect(0, QUAY_Y, SCENE_W, WATER_Y - QUAY_Y);
@@ -303,17 +435,21 @@ export function drawScene(ctx, level, scene, state, timeMs) {
   scene.lanterns.forEach((lantern, i) => {
     if (state.lanternOff === i) return;
     const colour = i === 4 ? state.lanternColour : '#ffb703';
+    if (level.dressing === 'finale') {
+      circle(ctx, lantern.x, lantern.y + 12, 27, 'rgba(255,205,90,0.20)');
+    }
     drawLantern(ctx, lantern.x, lantern.y + 12, colour, p.night);
   });
   drawBunting(ctx, 30, 206, 530, 192, 46,
     ['#e94f37', '#ffd23f', '#2a9d8f', '#457b9d', '#ef476f'],
     state.flagOff, { index: 3, colour: state.flagColour });
+  if (level.dressing === 'market') drawMarketDressing(ctx);
   // Street life on the quay.
   drawStall(ctx, scene.stall.x, scene.stall.y, state.awning, '#f2f0e6', state.goods);
   drawPerson(ctx, 208, 428, '#457b9d', '#ffd23f', true);
   if (state.person) drawPerson(ctx, scene.person.x, scene.person.y, '#e76f51', state.hat, true);
   if (state.cat) drawCat(ctx, scene.cat.x, scene.cat.y, state.catColour);
-  drawTree(ctx, scene.tree.x, scene.tree.y, '#4a9c5c', state.fruit);
+  drawTree(ctx, scene.tree.x, scene.tree.y, p.night ? '#2e6a4a' : '#4a9c5c', state.fruit);
   for (let i = 0; i < state.barrels; i++) {
     const barrel = scene.barrels[i];
     if (barrel) drawBarrel(ctx, barrel.x, barrel.y, '#a9713f');
@@ -326,6 +462,19 @@ export function drawScene(ctx, level, scene, state, timeMs) {
   sea.addColorStop(1, '#14607e');
   ctx.fillStyle = sea;
   ctx.fillRect(0, WATER_Y, SCENE_W, SCENE_H - WATER_Y);
+  if (level.dressing === 'finale') {
+    // Lantern light spilling onto the night water.
+    scene.lanterns.forEach((lantern, index) => {
+      if (state.lanternOff === index) return;
+      for (let i = 0; i < 3; i++) {
+        const y = WATER_Y + 10 + i * 17;
+        const w = 30 - i * 7;
+        fillRounded(ctx, lantern.x - w / 2, y, w, 4.5, 2.2, 'rgba(255,205,90,0.45)');
+      }
+    });
+    fillRounded(ctx, scene.sun.x - 22, WATER_Y + 12, 44, 5, 2.5, 'rgba(247,234,209,0.55)');
+    fillRounded(ctx, scene.sun.x - 15, WATER_Y + 30, 30, 4.5, 2.2, 'rgba(247,234,209,0.4)');
+  }
   ctx.strokeStyle = 'rgba(255,255,255,0.5)';
   ctx.lineWidth = 3;
   ctx.lineCap = 'round';
@@ -363,6 +512,7 @@ export function drawScene(ctx, level, scene, state, timeMs) {
   circle(ctx, scene.buoy.x, scene.buoy.y, 13, state.buoy);
   fillRounded(ctx, scene.buoy.x - 13, scene.buoy.y - 4, 26, 8, 3, '#fff8ea');
   circle(ctx, scene.buoy.x, scene.buoy.y - 16, 5, state.buoy);
+  if (level.dressing === 'rain') drawRainDressing(ctx, level);
   // Panel vignette keeps the picture feeling printed, not flat.
   ctx.strokeStyle = 'rgba(23,50,79,0.14)';
   ctx.lineWidth = 10;

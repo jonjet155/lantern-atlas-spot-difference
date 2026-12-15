@@ -16,9 +16,10 @@ timer bar turns red inside the last thirty seconds.
 ## The campaign
 
 - **12 levels, 72 differences** — Dawn Harbour to the Grand Atlas Finale,
-  through Fish Market, Lighthouse Point, Tea Terrace, Sail Loft Row,
-  Clocktower Square, Night Lanterns, Ferry Pier, Bakery Lane, Observatory
-  Hill and Festival Quay.
+  through Fish Market, Lighthouse Point, Tea Terrace, the Rainy Sail Dock,
+  Clocktower Square, Night Lanterns, Ferry Pier, the Morning Market,
+  Observatory Hill and Festival Quay. The finale returns to the harbour
+  after dark: full moon, fireworks and lantern light on the water.
 - Differences are hidden by design in a busy scene: a repainted sail, a shop
   sign that changed its mind, a missing lantern, a vanished cat, a clock
   telling a different time, a boat that lost its reflection.

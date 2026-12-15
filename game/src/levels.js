@@ -60,10 +60,10 @@ export const LEVELS = [
     ],
   },
   {
-    name: 'Sail Loft Row', seed: 5505, time: 190, landmark: 'crane',
+    name: 'Rainy Sail Dock', seed: 5505, time: 190, landmark: 'crane', dressing: 'rain',
     signs: ['SAILS', 'ROPE', 'TAR'],
-    palette: { skyTop: '#8fd0f2', skyBottom: '#eafaf1', sea: '#1d8fb0', quay: '#e0c48d', hill: '#6aa84f', sun: '#ffcf3f', cloud: '#ffffff', night: false,
-      walls: ['#ffe0d6', '#fff3d6', '#e8f4ff', '#ffe8ec'], roofs: ['#2a9d8f', '#e76f51', '#457b9d', '#c73e2e'] },
+    palette: { skyTop: '#7d93ad', skyBottom: '#c3d2de', sea: '#3d6e8c', quay: '#b8a888', hill: '#5c7a66', sun: '#e8e0c8', cloud: '#93a7ba', night: false,
+      walls: ['#e8ddd2', '#f2e8d8', '#d8e2ea', '#e8d8dc'], roofs: ['#2a7a72', '#c05a3e', '#3d5a7a', '#a83a2e'] },
     diffs: [
       ['roof', '#5b4a8a', 'A roof was re-tiled'],
       ['litWindow', 5, 'A window lit up'],
@@ -116,10 +116,10 @@ export const LEVELS = [
     ],
   },
   {
-    name: 'Bakery Lane', seed: 9909, time: 180, landmark: 'dome',
+    name: 'Morning Market', seed: 9909, time: 180, landmark: 'dome', dressing: 'market',
     signs: ['BREAD', 'PIES', 'MILK'],
-    palette: { skyTop: '#a8dcf0', skyBottom: '#fff1c9', sea: '#35a7c4', quay: '#eccfa0', hill: '#84b96a', sun: '#ffd968', cloud: '#ffffff', night: false,
-      walls: ['#ffe8ec', '#fff3d6', '#fff0e0', '#d9f0e3'], roofs: ['#c73e2e', '#b5654d', '#7fb069', '#e76f51'] },
+    palette: { skyTop: '#4fb8d4', skyBottom: '#fff3c9', sea: '#1d9db0', quay: '#f0d49a', hill: '#6ab86a', sun: '#ffe14d', cloud: '#ffffff', night: false,
+      walls: ['#ffe3ec', '#fff3d6', '#ffe9d2', '#d9f0e3'], roofs: ['#e94f37', '#f28c28', '#2a9d8f', '#ef476f'] },
     diffs: [
       ['sign0', 'CAKES', 'A shop sign says something else'],
       ['flowers', '#ef476f', 'The flower boxes changed colour'],
@@ -144,10 +144,10 @@ export const LEVELS = [
     ],
   },
   {
-    name: 'Festival Quay', seed: 11111, time: 175, landmark: 'clock',
+    name: 'Festival Quay', seed: 11111, time: 175, landmark: 'clock', dressing: 'flags',
     signs: ['MUSIC', 'FLAGS', 'CIDER'],
-    palette: { skyTop: '#8fd0f2', skyBottom: '#ffe3b3', sea: '#2e9db8', quay: '#e8c98f', hill: '#7fb069', sun: '#ffd23f', cloud: '#ffffff', night: false,
-      walls: ['#fff3d6', '#ffe8ec', '#d9f0e3', '#e8f4ff'], roofs: ['#e94f37', '#f28c28', '#457b9d', '#2a9d8f'] },
+    palette: { skyTop: '#5fb2e8', skyBottom: '#ffe3f0', sea: '#2e9db8', quay: '#eccd92', hill: '#6ab86a', sun: '#ffd23f', cloud: '#ffffff', night: false,
+      walls: ['#fff3d6', '#ffe3ec', '#d9f0e3', '#e3f0ff'], roofs: ['#e94f37', '#f28c28', '#457b9d', '#2a9d8f'] },
     diffs: [
       ['flagOff', 2, 'A bunting flag is missing'],
       ['goods', '#457b9d', 'The market fruit changed'],
@@ -158,18 +158,23 @@ export const LEVELS = [
     ],
   },
   {
-    name: 'Grand Atlas Finale', seed: 12112, time: 175, landmark: 'atlas',
+    // The finale is the harbour after dark: indigo dusk sky, a full moon
+    // where the sun sat all campaign, fireworks, glowing lanterns and lit
+    // windows. Its seven differences are spread one per corner of the
+    // panel — moon, sign, lantern string, atlas ring, stall, cat, sail —
+    // so found markers never pile up over an unfound difference.
+    name: 'Grand Atlas Finale', seed: 12112, time: 175, landmark: 'atlas', dressing: 'finale',
     signs: ['ATLAS', 'LAMPS', 'HARBOUR'],
-    palette: { skyTop: '#6fb7e8', skyBottom: '#ffe9d6', sea: '#1787a8', quay: '#e6cf9e', hill: '#5e9c5f', sun: '#ffd23f', cloud: '#ffffff', night: false,
-      walls: ['#ffffff', '#fff3d6', '#ffe8ec', '#d9f0e3'], roofs: ['#c73e2e', '#2a9d8f', '#e76f51', '#457b9d'] },
+    palette: { skyTop: '#27355e', skyBottom: '#e8836b', sea: '#1d4e6e', quay: '#a87f52', hill: '#2e4a44', sun: '#f7ead1', cloud: '#4a5a86', night: true,
+      walls: ['#f7e3c3', '#f2d0b8', '#e8d8f0', '#f7ecc8'], roofs: ['#8a3b4a', '#1f6a6a', '#a8542e', '#2e4a7a'] },
     diffs: [
-      ['sail', '#ef476f', 'The big sail changed colour'],
-      ['sign2', 'HAVEN', 'A shop sign says something else'],
-      ['stripe', '#457b9d', 'The atlas ring changed colour'],
-      ['extraWindow', true, 'A new window appeared'],
-      ['shadow', false, 'A building shadow vanished'],
-      ['person', false, 'A harbour walker vanished'],
-      ['birds', 2, 'One gull flew away'],
+      ['rays', false, 'The moon lost its halo'],
+      ['sign0', 'GLOBE', 'A shop sign says something else'],
+      ['lanternOff', 3, 'A lantern went missing'],
+      ['stripe', '#ffd23f', 'The atlas ring changed colour'],
+      ['goods', '#7bc950', 'The market fruit changed'],
+      ['cat', false, 'The quay cat vanished'],
+      ['sail', '#ffd23f', 'The big sail turned gold'],
     ],
   },
 ];

@@ -52,23 +52,25 @@ export function playButtons(run) {
 }
 
 function drawFoundMarker(ctx, x, y, now, foundAt) {
+  // A snug 23px ring: big enough to celebrate the find, small enough that
+  // it never covers a neighbouring difference still waiting to be spotted.
   const age = Math.min(1, (now - foundAt) / 320);
   const scale = 1 + (1 - age) * 0.55;
-  const r = 31 * scale;
+  const r = 23 * scale;
   ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 11;
+  ctx.lineWidth = 9;
   ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
   ctx.strokeStyle = CORAL;
-  ctx.lineWidth = 6;
+  ctx.lineWidth = 5;
   ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
-  circle(ctx, x + r * 0.72, y - r * 0.72, 13, CORAL);
+  circle(ctx, x + r * 0.72, y - r * 0.72, 11, CORAL);
   ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 3.4;
+  ctx.lineWidth = 3.2;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(x + r * 0.72 - 6, y - r * 0.72);
-  ctx.lineTo(x + r * 0.72 - 1.5, y - r * 0.72 + 5);
-  ctx.lineTo(x + r * 0.72 + 7, y - r * 0.72 - 5);
+  ctx.moveTo(x + r * 0.72 - 5, y - r * 0.72);
+  ctx.lineTo(x + r * 0.72 - 1.2, y - r * 0.72 + 4.2);
+  ctx.lineTo(x + r * 0.72 + 6, y - r * 0.72 - 4.2);
   ctx.stroke();
 }
 
