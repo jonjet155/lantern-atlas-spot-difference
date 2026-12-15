@@ -68,7 +68,7 @@ function findDifference(diff, panel, now) {
   const points = 100 + Math.min(run.combo - 1, 5) * 10;
   run.score += points;
   game.popups.push({
-    panel, x: diff.x, y: Math.max(46, diff.y - 52),
+    panel, x: diff.x, y: diff.y,
     text: run.combo >= 2 ? `+${points}  COMBO ×${run.combo}` : `+${points}`,
     colour: '#e94f37', start: now,
   });
@@ -112,7 +112,7 @@ function clickScene(panel, sceneX, sceneY, now = performance.now()) {
   run.timeLeft = Math.max(0, run.timeLeft - 5);
   game.wrongMarks.push({ panel, x: sceneX, y: sceneY, until: now + 900 });
   game.popups.push({
-    panel, x: sceneX, y: Math.max(46, sceneY - 44),
+    panel, x: sceneX, y: sceneY,
     text: '−25 · −5s', colour: '#c91e1e', start: now,
   });
   game.shakeUntil = now + 260;
@@ -139,7 +139,7 @@ function useHint(now = performance.now()) {
   run.hintDiffId = target.id;
   run.hintUntil = now + 2600;
   game.popups.push({
-    panel: 0, x: target.x, y: Math.max(46, target.y - 96),
+    panel: 0, x: target.x, y: target.y,
     text: 'HINT −50', colour: '#128091', start: now,
   });
   game.message = 'Hint: follow the pulsing ring.  −50 points';

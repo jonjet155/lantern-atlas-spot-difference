@@ -10,27 +10,13 @@ function markFound(game, diff, now) {
   game.run.foundCount += 1;
 }
 
-function scatterParticles(game, diff) {
-  const colours = ['#e94f37', '#ffd23f', '#2a9d8f', '#457b9d'];
-  for (let panel = 0; panel < 2; panel++) {
-    for (let i = 0; i < 9; i++) {
-      const angle = (i / 9) * Math.PI * 2;
-      game.particles.push({
-        panel,
-        x: diff.x + Math.cos(angle) * (38 + (i % 3) * 9),
-        y: diff.y + Math.sin(angle) * (38 + (i % 3) * 9),
-        vx: 0, vy: 0, r: 4.5, colour: colours[i % colours.length], life: 1,
-      });
-    }
-  }
-}
-
 export function applyShot(game, shot, now) {
   game.paused = true;
   game.frozenTime = 4200;
   if (shot === 'cover') {
     // Three chained finds — sail, shop sign, vanished cat — combo ×3 with
-    // the +120 popup still floating over the sail. 100+110+120 = 330.
+    // the +120 popup riding the centre gutter beside the sail, clear of
+    // both pictures. 100+110+120 = 330.
     game.beginLevel(0);
     for (const index of [0, 1, 2]) markFound(game, game.run.diffs[index], now);
     game.run.clicks = 3;
@@ -43,10 +29,9 @@ export function applyShot(game, shot, now) {
     game.message = 'Found it — the quay cat vanished!  +120';
     const sail = game.run.diffs[0];
     game.popups.push({
-      panel: 1, x: sail.x - 24, y: sail.y - 76,
+      panel: 1, x: sail.x, y: sail.y,
       text: '+120  COMBO ×3', colour: '#e94f37', start: now,
     });
-    scatterParticles(game, sail);
     game.screen = 'play';
   } else if (shot === 'map') {
     game.progress = {
@@ -60,7 +45,7 @@ export function applyShot(game, shot, now) {
   } else if (shot === 'hard') {
     // Finale under pressure: five found, a hint ring pulsing on the cat,
     // 24 seconds left — and the last click was wrong, so the −25 · −5s
-    // penalty popup and red cross are still on Picture B, combo lost.
+    // penalty popup rides the gutter (red cross on Picture B), combo lost.
     // Score: finds 100+110+120+130+140=600, hints −100, wrongs −75 → 425.
     game.progress.unlocked = 12;
     game.beginLevel(11);
@@ -78,7 +63,7 @@ export function applyShot(game, shot, now) {
     game.run.hintUntil = now + 60000;
     game.wrongMarks.push({ panel: 1, x: 196, y: 518, until: now + 60000 });
     game.popups.push({
-      panel: 1, x: 196, y: 472,
+      panel: 1, x: 196, y: 518,
       text: '−25 · −5s', colour: '#c91e1e', start: now,
     });
     game.message = 'Wrong click — combo lost! Follow the hint ring. Hurry!';

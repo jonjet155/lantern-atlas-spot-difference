@@ -30,7 +30,7 @@ export function drawChartPaper(ctx) {
   ctx.fillStyle = CREAM;
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
   // Latitude / longitude grid, faint enough to stay bright and clean.
-  ctx.strokeStyle = 'rgba(18,128,145,0.10)';
+  ctx.strokeStyle = 'rgba(18,128,145,0.06)';
   ctx.lineWidth = 1.5;
   for (let x = 64; x < VIEW_W; x += 64) {
     ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, VIEW_H); ctx.stroke();
@@ -38,17 +38,8 @@ export function drawChartPaper(ctx) {
   for (let y = 64; y < VIEW_H; y += 64) {
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(VIEW_W, y); ctx.stroke();
   }
-  // A dotted voyage route wandering behind the plates.
-  ctx.strokeStyle = 'rgba(233,79,55,0.35)';
-  ctx.lineWidth = 3.5;
-  ctx.lineCap = 'round';
-  ctx.setLineDash([1, 13]);
-  ctx.beginPath();
-  ctx.moveTo(-10, 700);
-  ctx.quadraticCurveTo(320, 640, 640, 706);
-  ctx.quadraticCurveTo(960, 766, 1290, 690);
-  ctx.stroke();
-  ctx.setLineDash([]);
+  // No route line across the footer: the chart grid alone carries the
+  // atlas identity, and the score/message row stays uncrossed.
 }
 
 export function drawButton(ctx, button, variant = 'light') {
@@ -97,7 +88,7 @@ function markerRadius(diff) {
   // (about 55px wide) gets a 34px ring so every letter stays readable
   // inside it, large objects scale with their click anchor, and small
   // objects keep a tighter ring that cannot cover a neighbour.
-  if (diff.feature.startsWith('sign')) return 34;
+  if (diff.feature.startsWith('sign')) return 36;
   return Math.max(26, Math.min(34, diff.r - 8));
 }
 
@@ -124,37 +115,136 @@ function drawFoundMarker(ctx, diff, now) {
 }
 
 function drawHintPulse(ctx, x, y, now) {
+  // Dashed rings only — no centre dot, no label tag inside the picture,
+  // so the hinted difference itself stays fully visible. The HINT tag
+  // lives in the centre gutter (drawGutterItems).
   for (let i = 0; i < 2; i++) {
     const phase = ((now / 900) + i * 0.5) % 1;
     ctx.strokeStyle = `rgba(18,128,145,${0.95 - phase * 0.75})`;
     ctx.lineWidth = 6 - phase * 3;
     ctx.setLineDash([12, 8]);
     ctx.beginPath();
-    ctx.arc(x, y, 20 + phase * 30, 0, Math.PI * 2);
+    ctx.arc(x, y, 18 + phase * 26, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
   }
-  circle(ctx, x, y, 6, TEAL);
-  // A labelled tag so the pulsing ring reads as the hint it is.
-  fillRounded(ctx, x - 34, y - 74, 68, 28, 14, TEAL);
-  text(ctx, 'HINT', x, y - 59, 17, '#ffffff', 'center');
 }
 
-function drawPopup(ctx, popup, now, paused) {
-  const age = paused ? 0.22 : Math.min(1, (now - popup.start) / 1400);
-  if (age >= 1) return;
-  const y = popup.y - age * 44;
+// Score / penalty / hint popups never cover a picture: they stack in the
+// 112px centre gutter between the plates, level with the event that
+// caused them, with a small arrow pointing at the plate it came from.
+// Two short lines keep the pill inside the gutter (x 594..686, clear of
+// both picture areas at x <= 584 and x >= 696).
+const GUTTER_X = 640;
+const GUTTER_W = 92;
+
+function popupLines(value) {
+  if (value.includes('COMBO')) {
+    const [points, combo] = value.split(/\s{2,}/);
+    return [points, combo];
+  }
+  if (value.includes('·')) return value.split('·').map((part) => part.trim());
+  if (value.startsWith('HINT')) return ['HINT', value.slice(4).trim()];
+  return [value];
+}
+
+function gutterPill(ctx, cy, h, colour, lines, arrow) {
+  const x = GUTTER_X - GUTTER_W / 2;
   ctx.save();
-  ctx.globalAlpha = age < 0.75 ? 1 : 1 - (age - 0.75) / 0.25;
-  ctx.font = 'bold 25px Georgia, serif';
-  const w = ctx.measureText(popup.text).width + 30;
-  fillRounded(ctx, popup.x - w / 2, y - 19, w, 38, 19, popup.colour);
+  ctx.shadowColor = 'rgba(23,50,79,0.35)';
+  ctx.shadowBlur = 8;
+  ctx.shadowOffsetY = 3;
+  fillRounded(ctx, x, cy - h / 2, GUTTER_W, h, 16, colour);
+  ctx.restore();
   ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = 3;
-  roundedRect(ctx, popup.x - w / 2, y - 19, w, 38, 19);
+  roundedRect(ctx, x, cy - h / 2, GUTTER_W, h, 16);
   ctx.stroke();
-  text(ctx, popup.text, popup.x, y + 1, 25, '#ffffff', 'center');
-  ctx.restore();
+  // Arrowhead(s) toward the plate(s) the event belongs to.
+  ctx.fillStyle = colour;
+  for (const dir of arrow) {
+    ctx.beginPath();
+    ctx.moveTo(GUTTER_X + dir * (GUTTER_W / 2 - 2), cy - 8);
+    ctx.lineTo(GUTTER_X + dir * (GUTTER_W / 2 - 2), cy + 8);
+    ctx.lineTo(GUTTER_X + dir * (GUTTER_W / 2 + 9), cy);
+    ctx.closePath();
+    ctx.fill();
+  }
+  if (lines.length === 1) {
+    text(ctx, lines[0], GUTTER_X, cy + 1, 24, '#ffffff', 'center');
+  } else {
+    text(ctx, lines[0], GUTTER_X, cy - 13, 24, '#ffffff', 'center');
+    text(ctx, lines[1], GUTTER_X, cy + 15, 16, '#ffffff', 'center');
+  }
+}
+
+function drawGutterItems(ctx, game, now) {
+  const run = game.run;
+  const items = [];
+  if (run.hintDiffId && now < run.hintUntil) {
+    const hinted = run.diffs.find((diff) => diff.id === run.hintDiffId);
+    if (hinted && !hinted.found) {
+      items.push({
+        want: PANEL_Y + hinted.y, h: 36, colour: TEAL,
+        lines: ['HINT'], arrow: [-1, 1], alpha: 1, font: 17,
+      });
+    }
+  }
+  for (const popup of game.popups || []) {
+    const age = game.paused ? 0.22 : Math.min(1, (now - popup.start) / 1400);
+    if (age >= 1) continue;
+    const lines = popupLines(popup.text);
+    items.push({
+      want: PANEL_Y + popup.y - age * 26,
+      h: lines.length > 1 ? 58 : 42,
+      colour: popup.colour, lines,
+      arrow: [popup.panel === 0 ? -1 : 1],
+      alpha: age < 0.75 ? 1 : 1 - (age - 0.75) / 0.25,
+    });
+  }
+  if (!items.length) return;
+  // Stack inside the gutter band without overlapping: sort by wanted
+  // height, push apart, then pull the whole stack back into the band.
+  const TOP = 168;
+  const BOTTOM = 646;
+  items.sort((a, b) => a.want - b.want);
+  for (const item of items) item.cy = Math.max(TOP, Math.min(BOTTOM, item.want));
+  for (let i = 1; i < items.length; i++) {
+    const minCy = items[i - 1].cy + (items[i - 1].h + items[i].h) / 2 + 8;
+    if (items[i].cy < minCy) items[i].cy = minCy;
+  }
+  for (let i = items.length - 1; i >= 0; i--) {
+    const maxCy = i === items.length - 1
+      ? BOTTOM
+      : items[i + 1].cy - (items[i].h + items[i + 1].h) / 2 - 8;
+    if (items[i].cy > maxCy) items[i].cy = maxCy;
+  }
+  for (const item of items) {
+    ctx.save();
+    ctx.globalAlpha = item.alpha;
+    if (item.font) {
+      // Single-line HINT tag at its own smaller size.
+      const x = GUTTER_X - GUTTER_W / 2;
+      fillRounded(ctx, x, item.cy - item.h / 2, GUTTER_W, item.h, 16, item.colour);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      roundedRect(ctx, x, item.cy - item.h / 2, GUTTER_W, item.h, 16);
+      ctx.stroke();
+      ctx.fillStyle = item.colour;
+      for (const dir of item.arrow) {
+        ctx.beginPath();
+        ctx.moveTo(GUTTER_X + dir * (GUTTER_W / 2 - 2), item.cy - 7);
+        ctx.lineTo(GUTTER_X + dir * (GUTTER_W / 2 - 2), item.cy + 7);
+        ctx.lineTo(GUTTER_X + dir * (GUTTER_W / 2 + 9), item.cy);
+        ctx.closePath();
+        ctx.fill();
+      }
+      text(ctx, item.lines[0], GUTTER_X, item.cy + 1, item.font, '#ffffff', 'center');
+    } else {
+      gutterPill(ctx, item.cy, item.h, item.colour, item.lines, item.arrow);
+    }
+    ctx.restore();
+  }
 }
 
 function drawPanel(ctx, game, panelIndex, now, shakeX) {
@@ -173,16 +263,16 @@ function drawPanel(ctx, game, panelIndex, now, shakeX) {
   ctx.stroke();
   // Chart-plate corner ticks in gold.
   ctx.strokeStyle = GOLD;
-  ctx.lineWidth = 5;
+  ctx.lineWidth = 4;
   ctx.lineCap = 'round';
   for (const [cx, cy, dx, dy] of [
     [x - 7, y - 7, 1, 1], [x + SCENE_W + 7, y - 7, -1, 1],
     [x - 7, y + SCENE_H + 7, 1, -1], [x + SCENE_W + 7, y + SCENE_H + 7, -1, -1],
   ]) {
     ctx.beginPath();
-    ctx.moveTo(cx + dx * 26, cy);
+    ctx.moveTo(cx + dx * 16, cy);
     ctx.lineTo(cx, cy);
-    ctx.lineTo(cx, cy + dy * 26);
+    ctx.lineTo(cx, cy + dy * 16);
     ctx.stroke();
   }
   ctx.save();
@@ -220,13 +310,9 @@ function drawPanel(ctx, game, panelIndex, now, shakeX) {
     ctx.arc(ring.x, ring.y, 32 + phase * 34, 0, Math.PI * 2);
     ctx.stroke();
   }
-  for (const popup of game.popups || []) {
-    if (popup.panel !== panelIndex) continue;
-    drawPopup(ctx, popup, now, game.paused);
-  }
   ctx.restore();
-  fillRounded(ctx, x + 14, y + 12, 118, 30, 15, 'rgba(23,50,79,0.88)');
-  text(ctx, panelIndex === 0 ? 'PICTURE A' : 'PICTURE B', x + 73, y + 28, 16, '#ffffff', 'center');
+  fillRounded(ctx, x + 12, y + 10, 96, 24, 12, 'rgba(23,50,79,0.85)');
+  text(ctx, panelIndex === 0 ? 'PICTURE A' : 'PICTURE B', x + 60, y + 23, 13, '#ffffff', 'center');
 }
 
 function drawComboMeter(ctx, game, now) {
@@ -280,7 +366,7 @@ export function drawPlayScreen(ctx, game, now) {
   drawCompassRose(ctx, 54, 50, 38);
   text(ctx, 'LANTERN ATLAS', 104, 40, 40, INK);
   text(ctx, `Spot the Difference · Level ${run.levelIndex + 1} — ${run.level.name}`,
-    106, 80, 21, TEAL, 'left', 'normal');
+    106, 83, 19, TEAL, 'left', 'normal');
   // Progress pips: one per difference, ticked as they are found.
   run.diffs.forEach((diff, i) => {
     const px = 116 + i * 30;
@@ -315,12 +401,14 @@ export function drawPlayScreen(ctx, game, now) {
   ctx.setLineDash([1, 12]);
   ctx.beginPath();
   ctx.moveTo(640, 150);
-  ctx.lineTo(640, 356);
-  ctx.moveTo(640, 444);
+  ctx.lineTo(640, 362);
+  ctx.moveTo(640, 438);
   ctx.lineTo(640, 650);
   ctx.stroke();
   ctx.setLineDash([]);
-  drawCompassRose(ctx, 640, 400, 40);
+  drawCompassRose(ctx, 640, 400, 30);
+  // Popups and the HINT tag ride the gutter, never the pictures.
+  drawGutterItems(ctx, game, now);
   // Footer: message, controls, score.
   text(ctx, game.message || 'Click a difference in either picture.',
     24, 704, 23, INK, 'left', 'normal');
