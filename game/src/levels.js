@@ -7,8 +7,8 @@ export const LEVELS = [
   {
     name: 'Dawn Harbour', seed: 1101, time: 210, landmark: 'lighthouse',
     signs: ['FISH', 'TEA', 'SAILS'],
-    palette: { skyTop: '#8fd0f2', skyBottom: '#ffe3b3', sea: '#2e9db8', quay: '#e8c98f', hill: '#7fb069', sun: '#ffd23f', cloud: '#ffffff', night: false,
-      walls: ['#fff3d6', '#ffd9c0', '#d9f0e3', '#ffe8ec'], roofs: ['#e94f37', '#2a9d8f', '#e76f51', '#457b9d'] },
+    palette: { skyTop: '#35b6dd', skyBottom: '#ffe9b8', sea: '#0e7fa8', quay: '#eec27f', hill: '#5da85c', sun: '#ffd23f', cloud: '#ffffff', night: false,
+      walls: ['#fff0c8', '#ffc9a8', '#bfe8cf', '#ffd3dd'], roofs: ['#e94f37', '#0f8a7a', '#e76f51', '#2e5a8a'] },
     diffs: [
       ['sail', '#2a9d8f', 'The big sail changed colour'],
       ['sign0', 'CRAB', 'A shop sign says something else'],

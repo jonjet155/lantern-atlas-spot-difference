@@ -7,12 +7,19 @@
 A spot-the-difference campaign around a bright harbour town, built for the
 [make.fun Spot-the-Difference competition](https://make.fun/c/best-spot-the-difference-game-20261215-0400).
 
-Two near-identical harbour pictures sit side by side. Click a difference in
-either picture and it is circled in both — the ring is sized to the
-difference, wide enough that a changed shop sign stays readable inside it —
-with a pop, a burst of lantern sparks and points on the counter. Wrong clicks cost points and seconds.
-Three hints per level pulse a ring around something still hiding, and the
-timer bar turns red inside the last thirty seconds.
+Two near-identical harbour pictures sit side by side on a page of the atlas —
+chart-paper grid, compass roses, a dotted voyage line between the plates, and
+a striped atlas-globe balloon drifting over the rooftops in both pictures.
+Click a difference in either picture and it is circled in both — the ring is
+sized to the difference, wide enough that a changed shop sign stays readable
+inside it — with a pop, a burst of lantern sparks and a floating score popup.
+
+Chain finds inside eight seconds to build a **combo** (×2, ×3, … worth +10
+more each, meter draining in the header); a wrong click costs 25 points and
+5 seconds, stamps a red cross where you clicked, and breaks the streak.
+Three hints per level (lit lantern pips on the button) pulse a labelled ring
+around something still hiding for −50. The big clock dial and timer bar turn
+red with a HURRY! tag inside the last thirty seconds.
 
 ## The campaign
 
@@ -25,7 +32,9 @@ timer bar turns red inside the last thirty seconds.
   sign that changed its mind, a missing lantern, a vanished cat, a clock
   telling a different time, a boat that lost its reflection.
 - Stars (1–3) for accuracy, speed and sparing the hints; levels unlock in
-  order on a winding campaign map; progress is saved in the browser.
+  order on a winding atlas campaign map (next port tagged, island contours,
+  compass roses); the result card reports score, accuracy, time, time bonus,
+  best combo and hints left. Progress is saved in the browser.
 
 ## Controls
 

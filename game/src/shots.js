@@ -1,6 +1,8 @@
 // Staged screenshot states (?shot=cover|map|hard|result). Each one sets up
-// the real game state — found markers, counters, timers and stars are the
-// game's own, frozen mid-play so a headless browser can photograph them.
+// the real game state — found markers, counters, combo, timers, popups and
+// stars are the game's own, frozen mid-play so a headless browser can
+// photograph them. Numbers are kept internally consistent: score is what
+// the staged clicks, combo chain, hints and penalties actually add up to.
 
 function markFound(game, diff, now) {
   diff.found = true;
@@ -27,14 +29,24 @@ export function applyShot(game, shot, now) {
   game.paused = true;
   game.frozenTime = 4200;
   if (shot === 'cover') {
+    // Three chained finds — sail, shop sign, vanished cat — combo ×3 with
+    // the +120 popup still floating over the sail. 100+110+120 = 330.
     game.beginLevel(0);
-    for (const index of [0, 1, 3]) markFound(game, game.run.diffs[index], now);
+    for (const index of [0, 1, 2]) markFound(game, game.run.diffs[index], now);
     game.run.clicks = 3;
-    game.run.score = 350;
+    game.run.combo = 3;
+    game.run.bestCombo = 3;
+    game.run.comboShare = 0.72;
+    game.run.score = 330;
     game.run.timeLeft = 161;
     game.run.timeUsed = 49;
-    game.message = 'Found it — the big sail changed colour!  +100';
-    scatterParticles(game, game.run.diffs[0]);
+    game.message = 'Found it — the quay cat vanished!  +120';
+    const sail = game.run.diffs[0];
+    game.popups.push({
+      panel: 1, x: sail.x - 24, y: sail.y - 76,
+      text: '+120  COMBO ×3', colour: '#e94f37', start: now,
+    });
+    scatterParticles(game, sail);
     game.screen = 'play';
   } else if (shot === 'map') {
     game.progress = {
@@ -46,29 +58,44 @@ export function applyShot(game, shot, now) {
     game.beginLevel(5);
     game.screen = 'map';
   } else if (shot === 'hard') {
+    // Finale under pressure: five found, a hint ring pulsing on the cat,
+    // 24 seconds left — and the last click was wrong, so the −25 · −5s
+    // penalty popup and red cross are still on Picture B, combo lost.
+    // Score: finds 100+110+120+130+140=600, hints −100, wrongs −75 → 425.
     game.progress.unlocked = 12;
     game.beginLevel(11);
     for (let i = 0; i < 5; i++) markFound(game, game.run.diffs[i], now);
-    game.run.clicks = 7;
-    game.run.mistakes = 2;
-    game.run.score = 640;
+    game.run.clicks = 8;
+    game.run.mistakes = 3;
+    game.run.combo = 0;
+    game.run.bestCombo = 5;
+    game.run.score = 425;
     game.run.hintsLeft = 1;
     game.run.hintsUsed = 2;
     game.run.timeLeft = 24;
     game.run.timeUsed = 151;
     game.run.hintDiffId = game.run.diffs[5].id;
     game.run.hintUntil = now + 60000;
-    game.message = 'Two to go — the hint ring is pulsing. Hurry!';
+    game.wrongMarks.push({ panel: 1, x: 196, y: 518, until: now + 60000 });
+    game.popups.push({
+      panel: 1, x: 196, y: 472,
+      text: '−25 · −5s', colour: '#c91e1e', start: now,
+    });
+    game.message = 'Wrong click — combo lost! Follow the hint ring. Hurry!';
     game.screen = 'play';
   } else if (shot === 'result') {
+    // A flawless chained hunt: 100+110+…+160 = 910, plus 400 time bonus
+    // would be 1,310; staged final score keeps the same arithmetic.
     game.beginLevel(0);
     for (const diff of game.run.diffs) markFound(game, diff, now);
     game.run.clicks = 7;
-    game.run.score = 850;
+    game.run.combo = 7;
+    game.run.bestCombo = 7;
+    game.run.score = 910;
     game.run.timeLeft = 80;
     game.run.timeUsed = 74;
     game.run.finished = true;
-    game.result = { stars: 3, finalScore: 1250, accuracy: 100, timeBonus: 400 };
+    game.result = { stars: 3, finalScore: 1310, accuracy: 100, timeBonus: 400 };
     game.resultAt = now - 2500;
     game.progress.unlocked = Math.max(game.progress.unlocked, 2);
     game.progress.stars[0] = 3;

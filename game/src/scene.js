@@ -6,7 +6,7 @@ import {
   seededRandom, fillRounded, roundedRect, circle, ellipse, line,
   drawSun, drawCloud, drawBird, drawWindow, drawDoor, drawAwning, drawSign,
   drawLantern, drawBoat, drawBarrel, drawCrate, drawCat, drawPerson,
-  drawTree, drawStall, drawBunting,
+  drawTree, drawStall, drawBunting, drawCompassRose, drawGlobeBalloon,
 } from './objects.js';
 
 export const SCENE_W = 560;
@@ -390,11 +390,17 @@ export function drawScene(ctx, level, scene, state, timeMs) {
   sky.addColorStop(1, p.skyBottom);
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, SCENE_W, SCENE_H);
+  // The sun (and the finale moon) sits in a gold compass rose — the atlas
+  // mark stamped on the sky. Losing the rose is the 'rays' difference.
+  if (state.rays) {
+    drawCompassRose(ctx, scene.sun.x, scene.sun.y, 46,
+      level.dressing === 'finale' ? '#ffd968' : '#d99413', '#ffe9a8');
+  }
   if (level.dressing === 'finale') {
     drawFinaleSky(ctx, level);
-    drawMoon(ctx, scene.sun.x, scene.sun.y, state.rays, p.sun);
+    drawMoon(ctx, scene.sun.x, scene.sun.y, false, p.sun);
   } else {
-    drawSun(ctx, scene.sun.x, scene.sun.y, state.rays, p.sun);
+    drawSun(ctx, scene.sun.x, scene.sun.y, false, p.sun);
   }
   scene.clouds.forEach((cloud, i) => {
     if (state.cloudOff === i) return;
@@ -405,6 +411,9 @@ export function drawScene(ctx, level, scene, state, timeMs) {
     const bird = scene.birds[i];
     if (bird) drawBird(ctx, bird.x, bird.y + Math.sin(timeMs / 600 + i) * 2, 1, '#17324f');
   }
+  // The atlas-globe balloon, identical in both pictures, drifts centre-sky
+  // with a slow bob. It is the scene's hero silhouette in every level.
+  drawGlobeBalloon(ctx, 272, 66 + Math.sin(timeMs / 1400) * 4, 46, p.night);
   // Distant green hills behind the rooftops.
   ctx.fillStyle = p.hill;
   ctx.beginPath();
