@@ -58,7 +58,7 @@ export function startLevel(levelIndex) {
     lastFoundAt: 0,
     combo: 0,
     bestCombo: 0,
-    comboExpiresAt: 0,
+    comboPopup: null,
   };
 }
 

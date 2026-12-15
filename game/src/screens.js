@@ -1,9 +1,9 @@
 // Campaign map, level-result and time-up screens.
 
-import { fillRounded, roundedRect, circle, line, drawStar, drawLantern, drawCompassRose } from './objects.js';
+import { fillRounded, roundedRect, circle, line, drawStar, drawLantern } from './objects.js';
 import { LEVELS, TOTAL_DIFFERENCES } from './levels.js';
 import { totalStars, formatClock } from './state.js';
-import { text, drawButton, drawChartPaper, INK, CORAL, TEAL, CREAM, GOLD, VIEW_W, VIEW_H } from './hud.js';
+import { text, drawButton, INK, CORAL, TEAL, CREAM, VIEW_W, VIEW_H } from './hud.js';
 
 export function mapNodePositions() {
   const nodes = [];
@@ -16,26 +16,12 @@ export function mapNodePositions() {
 }
 
 function drawMapBackdrop(ctx, now) {
-  // The campaign map is the atlas itself: chart paper, island contours,
-  // compass roses in the corners, harbour rooftops along the shore.
-  drawChartPaper(ctx);
-  const wash = ctx.createLinearGradient(0, 0, 0, VIEW_H);
-  wash.addColorStop(0, 'rgba(143,208,242,0.55)');
-  wash.addColorStop(0.55, 'rgba(255,227,179,0.25)');
-  wash.addColorStop(1, 'rgba(46,157,184,0.55)');
-  ctx.fillStyle = wash;
+  const sky = ctx.createLinearGradient(0, 0, 0, VIEW_H);
+  sky.addColorStop(0, '#8fd0f2');
+  sky.addColorStop(0.55, '#ffe3b3');
+  sky.addColorStop(1, '#2e9db8');
+  ctx.fillStyle = sky;
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-  ctx.strokeStyle = 'rgba(18,128,145,0.17)';
-  ctx.lineWidth = 2.5;
-  for (const [cx, cy] of [[340, 302], [740, 302], [540, 552], [940, 552]]) {
-    for (const r of [86, 118, 150]) {
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, r * 1.5, r * 0.62, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-  }
-  drawCompassRose(ctx, 92, 96, 52);
-  drawCompassRose(ctx, 1188, 96, 52);
   // A row of harbour rooftops along the bottom edge.
   const roofs = ['#e94f37', '#2a9d8f', '#e76f51', '#457b9d', '#f28c28', '#c73e2e'];
   for (let i = 0; i < 9; i++) {
@@ -100,9 +86,6 @@ export function drawCampaignMap(ctx, game, now) {
       ctx.beginPath();
       ctx.arc(node.x, node.y, node.r + 10 + Math.sin(now / 260) * 4, 0, Math.PI * 2);
       ctx.stroke();
-      // The little voyage ship waits at the next port.
-      fillRounded(ctx, node.x - 62, node.y - node.r - 70, 124, 30, 15, CORAL);
-      text(ctx, 'NEXT PORT', node.x, node.y - node.r - 54, 17, '#ffffff', 'center');
     }
     ctx.save();
     ctx.shadowColor = 'rgba(23,50,79,0.35)';
@@ -156,22 +139,13 @@ export function failButtons() {
 }
 
 function drawResultBackdrop(ctx) {
-  drawChartPaper(ctx);
+  ctx.fillStyle = CREAM;
+  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
   const sky = ctx.createLinearGradient(0, 0, 0, 260);
-  sky.addColorStop(0, 'rgba(143,208,242,0.8)');
-  sky.addColorStop(1, 'rgba(255,227,179,0.35)');
+  sky.addColorStop(0, '#8fd0f2');
+  sky.addColorStop(1, '#ffe3b3');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, VIEW_W, 240);
-  drawCompassRose(ctx, 96, 110, 56);
-  drawCompassRose(ctx, 1184, 110, 56);
-  // Lantern-spark confetti frozen over the harbour water.
-  const colours = ['#e94f37', '#ffd23f', '#2a9d8f', '#457b9d', '#ef476f'];
-  for (let i = 0; i < 42; i++) {
-    const x = 40 + ((i * 173) % 1200);
-    const y = 120 + ((i * 97) % 560);
-    if (x > 240 && x < 1040 && y > 80 && y < 710) continue; // keep the card clean
-    circle(ctx, x, y, 4 + (i % 3) * 1.6, colours[i % colours.length]);
-  }
   ctx.fillStyle = '#2e9db8';
   ctx.fillRect(0, 716, VIEW_W, 84);
   ctx.strokeStyle = 'rgba(255,255,255,0.6)';
@@ -188,12 +162,8 @@ export function drawLevelResult(ctx, game, now) {
   ctx.shadowColor = 'rgba(23,50,79,0.3)';
   ctx.shadowBlur = 24;
   ctx.shadowOffsetY = 10;
-  fillRounded(ctx, 250, 96, 780, 600, 28, '#ffffff');
+  fillRounded(ctx, 290, 96, 700, 600, 28, '#ffffff');
   ctx.restore();
-  ctx.strokeStyle = GOLD;
-  ctx.lineWidth = 3;
-  roundedRect(ctx, 262, 108, 756, 576, 22);
-  ctx.stroke();
   text(ctx, 'LEVEL COMPLETE!', VIEW_W / 2, 152, 48, CORAL, 'center');
   text(ctx, `Level ${run.levelIndex + 1} — ${run.level.name} · all ${run.diffs.length} differences found`,
     VIEW_W / 2, 198, 23, TEAL, 'center', 'normal');
@@ -209,19 +179,18 @@ export function drawLevelResult(ctx, game, now) {
     ['ACCURACY', `${result.accuracy}%`],
     ['TIME', formatClock(run.timeUsed)],
     ['TIME BONUS', `+${result.timeBonus.toLocaleString('en-US')}`],
-    ['BEST COMBO', `×${run.bestCombo}`],
-    ['HINTS LEFT', `${run.hintsLeft} / 3`],
   ];
   stats.forEach(([label, value], i) => {
-    const x = 306 + (i % 3) * 232;
-    const y = 392 + Math.floor(i / 3) * 92;
-    fillRounded(ctx, x, y, 216, 78, 16, i === 4 ? '#fff0c2' : '#fff6e5');
-    text(ctx, label, x + 108, y + 22, 17, '#5a6f84', 'center');
-    text(ctx, value, x + 108, y + 54, 33, INK, 'center');
+    const x = 372 + (i % 2) * 308;
+    const y = 408 + Math.floor(i / 2) * 92;
+    fillRounded(ctx, x, y, 264, 76, 16, '#fff6e5');
+    text(ctx, label, x + 132, y + 22, 18, '#5a6f84', 'center');
+    text(ctx, value, x + 132, y + 53, 34, INK, 'center');
   });
-  text(ctx, run.mistakes === 0 ? 'A flawless hunt — not one wrong click.'
-    : `${run.mistakes} wrong click${run.mistakes === 1 ? '' : 's'} · ${run.hintsUsed} hint${run.hintsUsed === 1 ? '' : 's'} used`,
-  VIEW_W / 2, 600, 21, '#33506e', 'center', 'normal');
+  const huntLine = run.mistakes === 0 ? 'A flawless hunt — not one wrong click.'
+    : `${run.mistakes} wrong click${run.mistakes === 1 ? '' : 's'} · ${run.hintsUsed} hint${run.hintsUsed === 1 ? '' : 's'} used`;
+  text(ctx, run.bestCombo >= 2 ? `${huntLine}  Best combo x${run.bestCombo}.` : huntLine,
+    VIEW_W / 2, 600, 21, '#33506e', 'center', 'normal');
   for (const button of resultButtons(run)) drawButton(ctx, button, button.variant || 'light');
 }
 
