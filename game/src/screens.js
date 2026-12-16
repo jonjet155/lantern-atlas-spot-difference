@@ -187,10 +187,9 @@ export function drawLevelResult(ctx, game, now) {
     text(ctx, label, x + 132, y + 22, 18, '#5a6f84', 'center');
     text(ctx, value, x + 132, y + 53, 34, INK, 'center');
   });
-  const huntLine = run.mistakes === 0 ? 'A flawless hunt — not one wrong click.'
-    : `${run.mistakes} wrong click${run.mistakes === 1 ? '' : 's'} · ${run.hintsUsed} hint${run.hintsUsed === 1 ? '' : 's'} used`;
-  text(ctx, run.bestCombo >= 2 ? `${huntLine}  Best combo x${run.bestCombo}.` : huntLine,
-    VIEW_W / 2, 600, 21, '#33506e', 'center', 'normal');
+  text(ctx, run.mistakes === 0 ? 'A flawless hunt — not one wrong click.'
+    : `${run.mistakes} wrong click${run.mistakes === 1 ? '' : 's'} · ${run.hintsUsed} hint${run.hintsUsed === 1 ? '' : 's'} used`,
+  VIEW_W / 2, 600, 21, '#33506e', 'center', 'normal');
   for (const button of resultButtons(run)) drawButton(ctx, button, button.variant || 'light');
 }
 

@@ -59,15 +59,10 @@ function findDifference(diff, panel, now) {
   diff.foundAt = now;
   run.foundCount += 1;
   run.combo += 1;
-  run.bestCombo = Math.max(run.bestCombo, run.combo);
   const points = 100 + Math.min(run.combo - 1, 5) * 10;
   run.score += points;
-  // From a four-find chain on, the gutter combo rail lights up and pops
-  // the points each chained find earned (see hud.js drawComboRail).
-  if (run.combo >= 4) run.comboPopup = { text: `+${points}`, until: now + 1600 };
   if (run.hintDiffId === diff.id) run.hintDiffId = null;
-  game.message = `Found it — ${diff.label.charAt(0).toLowerCase()}${diff.label.slice(1)}!  +${points}`
-    + (run.combo >= 2 ? `  · combo x${run.combo}` : '');
+  game.message = `Found it — ${diff.label.charAt(0).toLowerCase()}${diff.label.slice(1)}!  +${points}`;
   burst(panel, diff.x, diff.y, now);
   burst(1 - panel, diff.x, diff.y, now);
   playFound(run.combo);
@@ -99,13 +94,12 @@ function clickScene(panel, sceneX, sceneY, now = performance.now()) {
   }
   run.clicks += 1;
   run.mistakes += 1;
-  if (run.combo >= 4) run.comboPopup = { text: 'LOST', until: now + 1600 };
   run.combo = 0;
   run.score = Math.max(0, run.score - 25);
   run.timeLeft = Math.max(0, run.timeLeft - 5);
   game.wrongMarks.push({ panel, x: sceneX, y: sceneY, until: now + 700 });
   game.shakeUntil = now + 260;
-  game.message = 'Not a difference — combo broken, minus 25 points and 5 seconds.';
+  game.message = 'Not a difference — minus 25 points and 5 seconds.';
   playWrong();
   return 'wrong';
 }
@@ -122,13 +116,10 @@ function useHint(now = performance.now()) {
   const target = hidden[Math.floor(Math.random() * hidden.length)];
   run.hintsLeft -= 1;
   run.hintsUsed += 1;
-  // A hint is a safety net, not a freebie: it also breaks the combo chain.
-  if (run.combo >= 4) run.comboPopup = { text: 'LOST', until: now + 1600 };
-  run.combo = 0;
   run.score = Math.max(0, run.score - 50);
   run.hintDiffId = target.id;
   run.hintUntil = now + 2600;
-  game.message = 'Hint: follow the pulsing ring.  −50 points, combo broken';
+  game.message = 'Hint: follow the pulsing ring.  −50 points';
   playHint();
   return true;
 }
@@ -261,20 +252,13 @@ if (params.get('selftest')) {
   expect('counter advanced', game.run.foundCount === 1);
   expect('re-click is not a mistake', clickScene(0, first.x, first.y) === 'already' && game.run.mistakes === 0);
   const before = game.run.timeLeft;
-  expect('wrong click penalised and breaks combo', clickScene(0, 280, 520) === 'wrong'
-    && game.run.mistakes === 1 && game.run.timeLeft <= before - 5 && game.run.combo === 0);
+  expect('wrong click penalised', clickScene(0, 280, 520) === 'wrong'
+    && game.run.mistakes === 1 && game.run.timeLeft <= before - 5);
   expect('hint consumes one of three', useHint() && game.run.hintsLeft === 2);
   for (const diff of [...game.run.diffs]) {
     if (!diff.found) clickScene(0, diff.x, diff.y);
   }
   expect('level completes', game.run.finished && game.run.foundCount === 7);
-  expect('chained finds build combo and best combo',
-    game.run.combo === 6 && game.run.bestCombo === 6);
-  game.beginLevel(1);
-  const chained = game.run.diffs[0];
-  clickScene(0, chained.x, chained.y);
-  expect('hint breaks the combo chain', useHint() && game.run.combo === 0
-    && game.run.bestCombo === 1);
   const out = document.createElement('pre');
   out.id = 'selftest';
   out.textContent = checks.join('\n');

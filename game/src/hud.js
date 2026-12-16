@@ -146,63 +146,6 @@ function drawPanel(ctx, game, panelIndex, now, shakeX) {
   text(ctx, panelIndex === 0 ? 'PICTURE A' : 'PICTURE B', x + 73, y + 28, 16, '#ffffff', 'center');
 }
 
-// The combo rail lives entirely in the 112px gutter between the panels
-// (panels end at x=584 and start at x=696, frames included), so it never
-// covers a single pixel of either picture. It lights up once a chain of
-// four finds is running — early finds keep the clean two-picture frame —
-// and it carries the chain count, the points pop, the hint pips left and
-// a big clock, so the pressure is readable without leaving the pictures.
-function drawComboRail(ctx, game, now) {
-  const run = game.run;
-  const popup = run.comboPopup && now < run.comboPopup.until ? run.comboPopup : null;
-  if (run.combo < 4 && !popup) return;
-  const x = 592;
-  const w = 96;
-  const centre = x + w / 2;
-  ctx.save();
-  ctx.shadowColor = 'rgba(23,50,79,0.35)';
-  ctx.shadowBlur = 14;
-  ctx.shadowOffsetY = 5;
-  fillRounded(ctx, x, PANEL_Y, w, SCENE_H, 18, INK);
-  ctx.restore();
-  text(ctx, 'COMBO', centre, PANEL_Y + 34, 21, '#ffd23f', 'center');
-  text(ctx, `x${run.combo}`, centre, PANEL_Y + 84, 54, '#ffffff', 'center');
-  // Chain pips: one lit lantern dot per chained find, up to seven.
-  for (let i = 0; i < 7; i++) {
-    const cy = PANEL_Y + 138 + i * 27;
-    if (i < run.combo) circle(ctx, centre, cy, 10, i >= 3 ? CORAL : '#ffd23f');
-    else {
-      ctx.strokeStyle = 'rgba(255,246,229,0.45)';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(centre, cy, 9, 0, Math.PI * 2); ctx.stroke();
-    }
-  }
-  if (popup) {
-    const fade = Math.min(1, (popup.until - now) / 300);
-    ctx.globalAlpha = fade;
-    fillRounded(ctx, x + 8, PANEL_Y + 338, w - 16, 46, 23,
-      popup.text === 'LOST' ? '#c91e1e' : CORAL);
-    text(ctx, popup.text, centre, PANEL_Y + 362, 26, '#ffffff', 'center');
-    ctx.globalAlpha = 1;
-  }
-  line(ctx, x + 14, PANEL_Y + 404, x + w - 14, PANEL_Y + 404, 'rgba(255,246,229,0.35)', 2);
-  text(ctx, 'HINTS', centre, PANEL_Y + 428, 18, '#ffd23f', 'center');
-  for (let i = 0; i < 3; i++) {
-    const cx = centre - 26 + i * 26;
-    if (i < run.hintsLeft) circle(ctx, cx, PANEL_Y + 458, 10, '#2a9d8f');
-    else {
-      ctx.strokeStyle = 'rgba(255,246,229,0.45)';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(cx, PANEL_Y + 458, 9, 0, Math.PI * 2); ctx.stroke();
-    }
-  }
-  line(ctx, x + 14, PANEL_Y + 486, x + w - 14, PANEL_Y + 486, 'rgba(255,246,229,0.35)', 2);
-  const urgent = run.timeLeft < 30;
-  text(ctx, 'TIME', centre, PANEL_Y + 508, 18, '#ffd23f', 'center');
-  text(ctx, formatClock(run.timeLeft), centre, PANEL_Y + 536, 32,
-    urgent ? '#ff8a75' : '#ffffff', 'center');
-}
-
 export function drawPlayScreen(ctx, game, now) {
   const run = game.run;
   ctx.fillStyle = CREAM;
@@ -224,7 +167,6 @@ export function drawPlayScreen(ctx, game, now) {
   const shakeX = game.shakeUntil > now ? Math.sin(now / 28) * 5 : 0;
   drawPanel(ctx, game, 0, now, shakeX);
   drawPanel(ctx, game, 1, now, shakeX);
-  drawComboRail(ctx, game, now);
   // Footer: message, controls, score.
   text(ctx, game.message || 'Click a difference in either picture.',
     24, 704, 23, INK, 'left', 'normal');

@@ -14,14 +14,6 @@ with a pop, a burst of lantern sparks and points on the counter. Wrong clicks co
 Three hints per level pulse a ring around something still hiding, and the
 timer bar turns red inside the last thirty seconds.
 
-Chained finds build a **combo**: each find in a row is worth more than the
-last, and from a four-find chain on, a combo rail lights up in the gutter
-between the two pictures — never over them — showing the chain count, the
-points each chained find pops, the hint pips still in hand and a big clock.
-A wrong click or a hint breaks the chain, so the last differences of a
-level become a genuine risk-it-or-bank-it decision; the result screen
-reports your best combo.
-
 ## The campaign
 
 - **12 levels, 72 differences** — Dawn Harbour to the Grand Atlas Finale,
@@ -70,3 +62,5 @@ python3 -m http.server --directory game 8080
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+<!-- Final entry, closing round: restored to the clean-cover v2b build. -->

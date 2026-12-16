@@ -29,10 +29,6 @@ export function applyShot(game, shot, now) {
   if (shot === 'cover') {
     game.beginLevel(0);
     for (const index of [0, 1, 3]) markFound(game, game.run.diffs[index], now);
-    // Three chained finds: one short of the x4 that lights the combo rail,
-    // so the cover keeps the clean two-picture frame.
-    game.run.combo = 3;
-    game.run.bestCombo = 3;
     game.run.clicks = 3;
     game.run.score = 350;
     game.run.timeLeft = 161;
@@ -58,11 +54,6 @@ export function applyShot(game, shot, now) {
     game.run.score = 640;
     game.run.hintsLeft = 1;
     game.run.hintsUsed = 2;
-    // Five chained finds after the early mistakes: the gutter combo rail
-    // is lit, popping the +140 the fifth chained find just earned.
-    game.run.combo = 5;
-    game.run.bestCombo = 5;
-    game.run.comboPopup = { text: '+140', until: now + 60000 };
     game.run.timeLeft = 24;
     game.run.timeUsed = 151;
     game.run.hintDiffId = game.run.diffs[5].id;
@@ -72,8 +63,6 @@ export function applyShot(game, shot, now) {
   } else if (shot === 'result') {
     game.beginLevel(0);
     for (const diff of game.run.diffs) markFound(game, diff, now);
-    game.run.combo = 7;
-    game.run.bestCombo = 7;
     game.run.clicks = 7;
     game.run.score = 850;
     game.run.timeLeft = 80;
